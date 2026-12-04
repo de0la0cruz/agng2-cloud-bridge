@@ -1,0 +1,2 @@
+# Reviewed false positives: test idempotency keys, fake secret-shaped test markers, and sha256 file hashes.
+agng2-cloud-bridge/tests/signed-client.test.ts:generic-api-key:71

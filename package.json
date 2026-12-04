@@ -1,0 +1,24 @@
+{
+  "name": "@agng/cloud-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit -p tsconfig.json",
+    "dev": "tsx watch src/index.ts",
+    "device-key": "node --env-file=../../.env --import tsx src/device-key-cli.ts",
+    "owner-tenant": "node --env-file=../../.env --import tsx src/owner-tenant-cli.ts",
+    "pair": "node --env-file=../../.env --import tsx src/pair-cli.ts",
+    "supervisor": "node --env-file=../../.env --import tsx src/launch-agent-cli.ts",
+    "start": "node --env-file=../../.env --import tsx src/index.ts",
+    "test": "vitest run tests"
+  },
+  "dependencies": {
+    "@agng/ai": "workspace:*",
+    "@agng/cloud-contracts": "workspace:*",
+    "@agng/db": "workspace:*",
+    "@agng/shared": "workspace:*",
+    "bullmq": "5.79.3",
+    "drizzle-orm": "0.45.2"
+  }
+}
