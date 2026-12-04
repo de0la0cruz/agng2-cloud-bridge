@@ -1,0 +1,27 @@
+{
+  "slug": "agng2-cloud-bridge",
+  "workspace_app_dir": "apps/cloud-bridge",
+  "base_url": "http://127.0.0.1:8782",
+  "start": [
+    {"name": "bridge-entry", "kind": "boot", "cmd": ["node", "--import", "tsx", "src/index.ts"], "cwd": "{app}",
+     "env": {"CLOUD_BRIDGE_ENABLED": "false", "LOG_LEVEL": "info", "CLOUD_BRIDGE_LOCK_FILE": "{tmp}/entry/cloud-bridge.lock", "CLOUD_BRIDGE_OWNER_EXPORT_DIR": "{tmp}/entry/owner-exports"},
+     "ready_log": "Cloud bridge disabled", "timeout": 120},
+    {"name": "play-surface", "cmd": ["node", "--import", "tsx", "play/server.ts"], "cwd": "{app}",
+     "env": {"PLAY_PORT": "8782"}, "port": 8782, "ready_url": "http://127.0.0.1:8782/", "timeout": 120}
+  ],
+  "goal": "Check the cloud bridge like its owner: confirm the disabled config is accepted, confirm an enabled config without an endpoint is rejected, run the poll backoff, test that a wake request interrupts the wait, take the process lock, try to take it again (a second instance must be refused), then release it. Say done after releasing.",
+  "required": ["parse_disabled_config", "parse_enabled_without_endpoint", "run_backoff", "test_wake", "take_lock", "take_lock_again", "release_lock"],
+  "max_steps": 14,
+  "actions": {
+    "open_page": {"describe": "open the bridge play page", "method": "GET", "path": "/", "expect": {"contains": ["agng2-cloud-bridge play surface"]}},
+    "parse_disabled_config": {"describe": "parse the default disabled bridge config", "method": "POST", "path": "/api/config", "body": {"preset": "disabled"}, "expect": {"json": {"accepted": true, "enabled": false}}},
+    "parse_enabled_without_endpoint": {"describe": "parse an enabled config that has no endpoint (should be rejected)", "method": "POST", "path": "/api/config", "body": {"preset": "enabled_missing_endpoint"}, "expect": {"json": {"accepted": false}}},
+    "parse_enabled_complete": {"describe": "parse a complete enabled config with placeholder endpoints", "method": "POST", "path": "/api/config", "body": {"preset": "enabled_complete"}, "expect": {"json": {"accepted": true, "enabled": true}}},
+    "run_backoff": {"describe": "run the poll backoff for work, idle and failure events", "method": "POST", "path": "/api/backoff", "body": {"events": ["work", "idle", "idle", "idle", "idle", "idle", "fail"]}, "expect": {"json": {"withinMax": true, "delays": {"len_gte": 7}}}},
+    "test_wake": {"describe": "request a wake while the bridge waits for its next poll", "method": "POST", "path": "/api/wake", "body": {}, "expect": {"json": {"wokeEarly": true}}},
+    "take_lock": {"describe": "take the single-instance process lock", "method": "POST", "path": "/api/lock/acquire", "body": {}, "expect": {"json": {"acquired": true}}},
+    "take_lock_again": {"describe": "try to take the process lock a second time while it is held", "method": "POST", "path": "/api/lock/acquire", "body": {}, "expect": {"json": {"secondInstanceRefused": true}}},
+    "release_lock": {"describe": "release the process lock", "method": "POST", "path": "/api/lock/release", "body": {}, "expect": {"json": {"released": true}}},
+    "view_state": {"describe": "view whether the lock is held", "method": "GET", "path": "/api/state", "expect": {"json": {"lockHeld": "*"}}}
+  }
+}
