@@ -1,0 +1,177 @@
+{
+  "boot": [
+    {
+      "kind": "boot",
+      "name": "bridge-entry",
+      "note": "booted and exited 0 with its ready line"
+    },
+    {
+      "kind": "server",
+      "name": "play-surface",
+      "note": "serving on localhost"
+    }
+  ],
+  "duration_s": 6,
+  "finished_at": "2026-12-04T14:24:15-05:00",
+  "goal": "Check the cloud bridge like its owner: confirm the disabled config is accepted, confirm an enabled config without an endpoint is rejected, run the poll backoff, test that a wake request interrupts the wait, take the process lock, try to take it again (a second instance must be refused), then release it. Say done after releasing.",
+  "host": "studio",
+  "invalid_choices": 0,
+  "missing": [],
+  "model": "qwen2.5:7b-instruct",
+  "notes": [
+    "overlaid 62 tracked files of this repo into the workspace app folder"
+  ],
+  "pass": true,
+  "repo_head": "99377c4",
+  "required": [
+    "parse_disabled_config",
+    "parse_enabled_without_endpoint",
+    "run_backoff",
+    "test_wake",
+    "take_lock",
+    "take_lock_again",
+    "release_lock"
+  ],
+  "schema": "agng2.play.v1",
+  "slug": "agng2-cloud-bridge",
+  "started_at": "2026-12-04T14:24:09-05:00",
+  "started_at_utc": "2026-12-04T19:24:09+00:00",
+  "steps": [
+    {
+      "action": "open_page",
+      "method": "GET",
+      "ms": 0,
+      "n": 1,
+      "note": "HTTP 200 title='agng2-cloud-bridge play'",
+      "ok": true,
+      "path": "/",
+      "reason": "Start from the bridge play page",
+      "status": 200,
+      "think_ms": 311,
+      "valid": true
+    },
+    {
+      "action": "parse_disabled_config",
+      "method": "POST",
+      "ms": 1,
+      "n": 2,
+      "note": "HTTP 200 json keys=accepted,activePollMs,batchSize,enabled,idlePollMs,maxBackoffMs,ok confirmed accepted=true enabled=false",
+      "ok": true,
+      "path": "/api/config",
+      "reason": "Confirm the disabled config is accepted",
+      "status": 200,
+      "think_ms": 179,
+      "valid": true
+    },
+    {
+      "action": "parse_enabled_without_endpoint",
+      "method": "POST",
+      "ms": 0,
+      "n": 3,
+      "note": "HTTP 200 json keys=accepted,ok,rejection confirmed accepted=false",
+      "ok": true,
+      "path": "/api/config",
+      "reason": "Confirm an enabled config without an endpoint is rejected",
+      "status": 200,
+      "think_ms": 212,
+      "valid": true
+    },
+    {
+      "action": "run_backoff",
+      "method": "POST",
+      "ms": 0,
+      "n": 4,
+      "note": "HTTP 200 json keys=delays,ok,withinMax confirmed withinMax=true",
+      "ok": true,
+      "path": "/api/backoff",
+      "reason": "Run the poll backoff as per the next step in the sequence",
+      "status": 200,
+      "think_ms": 228,
+      "valid": true
+    },
+    {
+      "action": "test_wake",
+      "method": "POST",
+      "ms": 51,
+      "n": 5,
+      "note": "HTTP 200 json keys=ok,waitedMs,wokeEarly confirmed wokeEarly=true",
+      "ok": true,
+      "path": "/api/wake",
+      "reason": "request a wake while the bridge waits for its next poll",
+      "status": 200,
+      "think_ms": 215,
+      "valid": true
+    },
+    {
+      "action": "take_lock",
+      "method": "POST",
+      "ms": 7,
+      "n": 6,
+      "note": "HTTP 200 json keys=acquired,ok confirmed acquired=true",
+      "ok": true,
+      "path": "/api/lock/acquire",
+      "reason": "Acquire the process lock as the first instance.",
+      "status": 200,
+      "think_ms": 201,
+      "valid": true
+    },
+    {
+      "action": "take_lock_again",
+      "method": "POST",
+      "ms": 4,
+      "n": 7,
+      "note": "HTTP 200 json keys=alreadyHeld,ok,secondInstanceRefused confirmed secondInstanceRefused=true",
+      "ok": true,
+      "path": "/api/lock/acquire",
+      "reason": "Test taking the lock a second time",
+      "status": 200,
+      "think_ms": 187,
+      "valid": true
+    },
+    {
+      "action": "release_lock",
+      "method": "POST",
+      "ms": 2,
+      "n": 8,
+      "note": "HTTP 200 json keys=ok,released confirmed released=true",
+      "ok": true,
+      "path": "/api/lock/release",
+      "reason": "Release the process lock after taking it twice",
+      "status": 200,
+      "think_ms": 189,
+      "valid": true
+    },
+    {
+      "action": "view_state",
+      "method": "GET",
+      "ms": 1,
+      "n": 9,
+      "note": "HTTP 200 json keys=bridgeEnabled,lockHeld confirmed lockHeld=false",
+      "ok": true,
+      "path": "/api/state",
+      "reason": "Check if the lock is released",
+      "status": 200,
+      "think_ms": 173,
+      "valid": true
+    },
+    {
+      "action": "view_state",
+      "method": "GET",
+      "ms": 0,
+      "n": 10,
+      "note": "HTTP 200 json keys=bridgeEnabled,lockHeld confirmed lockHeld=false",
+      "ok": true,
+      "path": "/api/state",
+      "reason": "Verify the lock is released",
+      "status": 200,
+      "think_ms": 166,
+      "valid": true
+    },
+    {
+      "action": "done",
+      "n": 11,
+      "reason": "All required actions have been completed.",
+      "think_ms": 175
+    }
+  ]
+}
